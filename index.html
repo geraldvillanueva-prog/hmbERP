@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HMB Tax Firm — ERP System</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0a1628">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="description" content="HMB Tax Firm — Internal ERP System for Finance and Marketing">
+<style>
+  :root {
+    --navy: #0a1628; --navy2: #0e1f3a; --navy3: #162847;
+    --blue: #1a6fdd; --blue2: #1558b0;
+    --gold: #d4a017;
+    --green: #0e8a4f;
+    --red: #c0392b;
+    --gray1: #f4f5f7; --gray2: #e5e7eb; --gray4: #6b7280;
+    --text: #111827;
+    --font: 'IBM Plex Sans', sans-serif;
+    --mono: 'IBM Plex Mono', monospace;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    font-family: var(--font);
+    background: var(--navy);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    overflow: hidden;
+    position: relative;
+  }
+
+  /* Background grid pattern */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(26,111,221,0.06) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(26,111,221,0.06) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+  }
+
+  /* Glow orbs */
+  .orb {
+    position: fixed;
+    border-radius: 50%;
+    filter: blur(80px);
+    pointer-events: none;
+    opacity: 0.25;
+  }
+  .orb-1 { width: 600px; height: 600px; background: var(--blue); top: -200px; right: -150px; }
+  .orb-2 { width: 400px; height: 400px; background: var(--gold); bottom: -150px; left: -100px; opacity: 0.12; }
+
+  /* Login card */
+  .login-wrap {
+    position: relative;
+    z-index: 10;
+    width: 100%;
+    max-width: 420px;
+    padding: 20px;
+    animation: fadeUp 0.5s ease both;
+  }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .login-card {
+    background: rgba(14,31,58,0.9);
+    border: 1px solid rgba(26,111,221,0.25);
+    border-radius: 12px;
+    padding: 40px 36px;
+    backdrop-filter: blur(12px);
+    box-shadow: 0 24px 80px rgba(0,0,0,0.5), 0 0 0 1px rgba(255,255,255,0.04) inset;
+  }
+
+  /* Logo */
+  .logo-area { text-align: center; margin-bottom: 32px; }
+  .logo-icon {
+    width: 64px; height: 64px;
+    background: var(--blue);
+    border-radius: 14px;
+    display: inline-flex; align-items: center; justify-content: center;
+    margin-bottom: 16px;
+    box-shadow: 0 8px 32px rgba(26,111,221,0.45);
+  }
+  .logo-icon svg { width: 36px; height: 36px; }
+  .logo-title { font-size: 24px; font-weight: 700; letter-spacing: 0.5px; color: #fff; line-height: 1.1; }
+  .logo-sub { font-size: 12px; color: rgba(255,255,255,0.4); margin-top: 4px; letter-spacing: 1px; text-transform: uppercase; }
+  .erp-badge {
+    display: inline-block;
+    background: var(--gold); color: var(--navy);
+    font-size: 9px; font-weight: 700; padding: 2px 7px;
+    border-radius: 3px; letter-spacing: 1px;
+    margin-top: 8px;
+  }
+
+  /* Form */
+  .form-group { margin-bottom: 16px; }
+  label { display: block; font-size: 11px; font-weight: 600; color: rgba(255,255,255,0.5); text-transform: uppercase; letter-spacing: 0.7px; margin-bottom: 6px; }
+  input[type=text], input[type=password] {
+    width: 100%;
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 6px;
+    padding: 10px 14px;
+    font-size: 13px;
+    font-family: var(--font);
+    color: #fff;
+    transition: border-color 0.15s, background 0.15s;
+    outline: none;
+  }
+  input[type=text]:focus, input[type=password]:focus {
+    border-color: var(--blue);
+    background: rgba(26,111,221,0.08);
+  }
+  input::placeholder { color: rgba(255,255,255,0.25); }
+
+  .btn-login {
+    width: 100%;
+    background: var(--blue);
+    color: #fff;
+    border: none;
+    border-radius: 6px;
+    padding: 12px;
+    font-size: 13px;
+    font-weight: 600;
+    font-family: var(--font);
+    cursor: pointer;
+    transition: background 0.15s, transform 0.1s;
+    margin-top: 8px;
+    letter-spacing: 0.3px;
+  }
+  .btn-login:hover { background: var(--blue2); }
+  .btn-login:active { transform: scale(0.98); }
+  .btn-login:disabled { opacity: 0.6; cursor: not-allowed; }
+
+  .error-msg {
+    background: rgba(192,57,43,0.15);
+    border: 1px solid rgba(192,57,43,0.4);
+    border-radius: 6px;
+    padding: 10px 14px;
+    font-size: 12px;
+    color: #ff8c7a;
+    margin-bottom: 16px;
+    display: none;
+  }
+  .error-msg.show { display: block; }
+
+  .divider { border: none; border-top: 1px solid rgba(255,255,255,0.08); margin: 24px 0; }
+
+  /* User list hints */
+  .hint-section { margin-top: 0; }
+  .hint-title { font-size: 10px; color: rgba(255,255,255,0.3); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 10px; }
+  .user-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+  .user-pill {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 20px;
+    padding: 4px 12px;
+    font-size: 11px;
+    color: rgba(255,255,255,0.55);
+    cursor: pointer;
+    transition: all 0.12s;
+  }
+  .user-pill:hover { background: rgba(26,111,221,0.2); border-color: var(--blue); color: #fff; }
+
+  .footer-note {
+    text-align: center;
+    margin-top: 20px;
+    font-size: 11px;
+    color: rgba(255,255,255,0.2);
+    line-height: 1.6;
+  }
+
+  /* Version badge */
+  .ver { font-family: var(--mono); font-size: 10px; }
+
+  /* Mobile */
+  @media (max-width: 480px) {
+    .login-card { padding: 28px 20px; }
+    .logo-title { font-size: 20px; }
+  }
+
+  /* Loading overlay */
+  #loading-overlay {
+    position: fixed; inset: 0;
+    background: var(--navy);
+    z-index: 9999;
+    display: flex; align-items: center; justify-content: center;
+    flex-direction: column; gap: 12px;
+    transition: opacity 0.3s;
+  }
+  #loading-overlay.hidden { opacity: 0; pointer-events: none; }
+  .spinner {
+    width: 36px; height: 36px;
+    border: 3px solid rgba(26,111,221,0.2);
+    border-top-color: var(--blue);
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+</style>
+</head>
+<body>
+
+<div id="loading-overlay">
+  <div class="spinner"></div>
+  <div style="font-size:12px;color:rgba(255,255,255,0.4);">Initializing…</div>
+</div>
+
+<div class="orb orb-1"></div>
+<div class="orb orb-2"></div>
+
+<div class="login-wrap">
+  <div class="login-card">
+
+    <div class="logo-area">
+      <div class="logo-icon">
+        <svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="3" y="22" width="7" height="11" rx="1.5" fill="white" opacity="0.9"/>
+          <rect x="14" y="14" width="7" height="19" rx="1.5" fill="white"/>
+          <rect x="25" y="6" width="7" height="27" rx="1.5" fill="white" opacity="0.75"/>
+          <line x1="5" y1="19" x2="30" y2="4" stroke="white" stroke-width="2" stroke-linecap="round" opacity="0.5"/>
+          <polygon points="28,1 34,4.5 28,8" fill="white" opacity="0.5"/>
+        </svg>
+      </div>
+      <div class="logo-title">HMB Tax Firm</div>
+      <div class="logo-sub">Internal Management System</div>
+      <div><span class="erp-badge">ERP PORTAL</span></div>
+    </div>
+
+    <div class="error-msg" id="error-msg">⚠️ Invalid credentials. Please try again.</div>
+
+    <div class="form-group">
+      <label>Username</label>
+      <input type="text" id="username" placeholder="Enter your username" autocomplete="username" autofocus>
+    </div>
+    <div class="form-group">
+      <label>Password</label>
+      <input type="password" id="password" placeholder="Enter your password" autocomplete="current-password">
+    </div>
+
+    <button class="btn-login" id="login-btn" onclick="doLogin()">Sign In</button>
+
+    <hr class="divider">
+
+    <div class="hint-section">
+      <div class="hint-title">Quick Login — click a user</div>
+      <div class="user-pills" id="user-pills"></div>
+    </div>
+
+  </div>
+
+  <div class="footer-note">
+    <span class="ver">v2.0.0</span> · HMB Tax Firm ERP · Finance &amp; Marketing<br>
+    All data is stored locally on this device.
+  </div>
+</div>
+
+<script>
+// ── USERS (must match DB.users in app.html) ──
+const USERS = [
+  { username: 'jane',  password: 'hmb2025', name: 'Jane Dela Cruz', role: 'Finance Officer',  initials: 'JD' },
+  { username: 'miguel', password: 'hmb2025', name: 'Miguel Santos',  role: 'Tax Associate',   initials: 'MS' },
+  { username: 'rex',   password: 'hmb2025', name: 'Rex Gomez',      role: 'Marketing',        initials: 'RG' },
+  { username: 'grace', password: 'hmb2025', name: 'Grace Lim',      role: 'Tax Associate',    initials: 'GL' },
+  { username: 'admin', password: 'hmb@admin', name: 'System Admin', role: 'Super Admin',      initials: 'SA' },
+];
+
+// Build quick-login pills
+const pillsEl = document.getElementById('user-pills');
+USERS.forEach(u => {
+  const pill = document.createElement('button');
+  pill.className = 'user-pill';
+  pill.textContent = `${u.initials} · ${u.role}`;
+  pill.title = u.name;
+  pill.onclick = () => {
+    document.getElementById('username').value = u.username;
+    document.getElementById('password').value = u.password;
+    document.getElementById('username').focus();
+  };
+  pillsEl.appendChild(pill);
+});
+
+// Allow Enter key on password field
+document.getElementById('password').addEventListener('keydown', e => {
+  if (e.key === 'Enter') doLogin();
+});
+document.getElementById('username').addEventListener('keydown', e => {
+  if (e.key === 'Enter') document.getElementById('password').focus();
+});
+
+function doLogin() {
+  const un = document.getElementById('username').value.trim().toLowerCase();
+  const pw = document.getElementById('password').value;
+  const errEl = document.getElementById('error-msg');
+  const btn = document.getElementById('login-btn');
+
+  const user = USERS.find(u => u.username === un && u.password === pw);
+  if (!user) {
+    errEl.classList.add('show');
+    document.getElementById('password').value = '';
+    document.getElementById('password').focus();
+    return;
+  }
+
+  errEl.classList.remove('show');
+  btn.disabled = true;
+  btn.textContent = 'Signing in…';
+
+  // Store session
+  sessionStorage.setItem('hmb_user', JSON.stringify({ name: user.name, role: user.role, initials: user.initials }));
+
+  // Redirect
+  setTimeout(() => { window.location.href = 'app.html'; }, 500);
+}
+
+// Hide loading overlay
+window.addEventListener('load', () => {
+  const ol = document.getElementById('loading-overlay');
+  setTimeout(() => ol.classList.add('hidden'), 300);
+});
+
+// If already logged in, skip to app
+if (sessionStorage.getItem('hmb_user')) {
+  window.location.href = 'app.html';
+}
+</script>
+</body>
+</html>
